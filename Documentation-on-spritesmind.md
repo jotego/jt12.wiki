@@ -64,7 +64,7 @@ And the output on a real PAL MD1600 MegaDrive, [here](http://nemesis.hacking-cul
 ## Accumulator
 * Operator output is combined in the accumulator
 * Channels are passed multiplexed to the DAC
-* Channel output order is 1,4,2,5,3,6
+* Channel output order is 1,4,2,5,3,6. I think this channel order minimizes crosstalk among channels 1,2,3, which are the ones used in YM2203 compatible mode. I do not see that it makes digital implementation easier.
 * YM3438 suggests that the accumulator does not clip the operator sum, and sets maximum TL levels dependending on the algorithm. OPN and OPNA apparently had more resolution for the accumulator and did not limit maximum TL
 
 ## PSG
