@@ -127,6 +127,7 @@ Refer to jt12_pg.v as the code covers all known features.
 ## PCM
 
 * PCM output is independent of FM channel 6. FM channel operates normally when PCM is enabled, but its output does not make it to the DAC
+* PCM bit [7] needs to be inverted. PCM[7:0] from $2A connects to DAC[8:1], DAC[0] is taken from a test bin. DAC[8] <= ~PCM[7], for correct sign.
 
 ## Bugs & Quirks
 
