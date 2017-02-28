@@ -134,6 +134,7 @@ These are _bugs_ of the real YM2612 and should be present in JT12 as well.
 
 * A negative value of detune (DT) combined with FNUM=0 will overflow and be hearable. [Test rom by Nemesis.](http://nemesis.hacking-cult.org/MegaDrive/Roms/Test/Mine/YM2612/ym2612detune.bin)
 * Block/fnum information is lathed and only applied when the rest of FNUM is set. [FNUM write order test, by Nemesis.](http://nemesis.hacking-cult.org/MegaDrive/Roms/Test/Mine/YM2612/ym2612FrequencyWriteOrder.bin)
+> Just went back and had a look at my raw testing notes, and it looks like I confirmed from testing that there's a separate latch for each FNUM register, including the special operation mode of channel 3 where there's a separate FNUM for each operator. That's how I've implemented it in my emulation core.
 * The two banks share the same register address latch.
 
 ## Test Features
