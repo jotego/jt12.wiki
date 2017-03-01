@@ -1,6 +1,6 @@
 JT12: YM2612 faithful replica in Verilog
 
-Features:
+Features:  
 -Multiplexed DAC output, as well as combined output, so it can connect to high speed and low speed DACs
 -...
 
