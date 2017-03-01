@@ -144,20 +144,20 @@ These are _bugs_ of the real YM2612 and should be present in JT12 as well.
 * $2C, bits 7:3 are used for test, DAC test
 * Pin 10 is a configurable I/O test pin
 
-> 21:D7	Goes to parallel data output unit. From testing, selects MSB or LSB of output. *** Actual output data unknown (probably channel accumulator to DAC, unknown how it selects which channel). (*** EDIT: output data is described a few posts down)
-> 21:D6	Goes to parallel data output unit, and status flags output unit. From testing, 0 is read status flags, 1 is read parallel data output.
-> 21:D5	Goes to EG control unit. From testing, 1 disables EG clock.
-> 21:D4	Goes to MSB of channel accumulator unit (probably sign bit). From testing, “inverts output” (changes sign bit without changing other bits?)
-> 21:D3	Goes to PG control unit. From testing, 1 disables PG clock.
-> 21:D2	Goes to timer unit. From testing, 1 makes timers run off FM clock (24x faster) instead of sample clock.
-> 21:D1	Goes to unknown control unit (large block above PG).
-> 21:D0	Goes to parallel data output unit. Function unknown—maybe selects which channel to read output of?
+> 21:D7	Goes to parallel data output unit. From testing, selects MSB or LSB of output. *** Actual output data unknown (probably channel accumulator to DAC, unknown how it selects which channel). (*** EDIT: output data is described a few posts down)  
+> 21:D6	Goes to parallel data output unit, and status flags output unit. From testing, 0 is read status flags, 1 is read parallel data output.  
+> 21:D5	Goes to EG control unit. From testing, 1 disables EG clock.  
+> 21:D4	Goes to MSB of channel accumulator unit (probably sign bit). From testing, “inverts output” (changes sign bit without changing other bits?)  
+> 21:D3	Goes to PG control unit. From testing, 1 disables PG clock.  
+> 21:D2	Goes to timer unit. From testing, 1 makes timers run off FM clock (24x faster) instead of sample clock.  
+> 21:D1	Goes to unknown control unit (large block above PG).  
+> 21:D0	Goes to parallel data output unit. Function unknown—maybe selects which channel to read output of?  
 
-> C:7 - Selects whether the TEST pin is an output or input. (Presumably 0 = output, 1 = input, since power-up state is output.)
-> C:6 - Goes to the same unit as the TEST pin's input wire, which is a small control unit at the upper right of the EG. I will try to figure out whether this unit actually has to do with the EG or not. (It's also worth mentioning that it looks like BUSY is permanently wired to the TEST pin output--you can't switch it to output some other signal on this pin.)
-> C:5 - Goes to a few places (probably some sort of control) around the DAC output register block. (By others' testing, causes the Ch6 DAC output value to be used in place of all channels except Ch5, or something like this.)
+> C:7 - Selects whether the TEST pin is an output or input. (Presumably 0 = output, 1 = input, since power-up state is output.)  
+> C:6 - Goes to the same unit as the TEST pin's input wire, which is a small control unit at the upper right of the EG. I will try to figure out whether this unit actually has to do with the EG or not. (It's also worth mentioning that it looks like BUSY is permanently wired to the TEST pin output--you can't switch it to output some other signal on this pin.)  
+> C:5 - Goes to a few places (probably some sort of control) around the DAC output register block. (By others' testing, causes the Ch6 DAC output value to be used in place of all channels except Ch5, or something like this.)    
 > C:4 - Goes to the control unit for the accumulator-to-DAC parallel output (which can be read from the data bus). Same control unit as 1:7, 1:6, and 1:0 go to.
-> C:3 - Ch6 DAC ninth (least significant) bit. Yup, I remember reading about this in this thread, someone theorized this bit's existence, and here it is! It goes into the ninth bit of the DAC output register block, in an exactly corresponding place as where the eight signals from A go into the first eight bits. Even better, since it doesn't look like BUSY affects the chip-global registers (X) at all, you should be able to write the eight MSBs into A and write the LSB into C:3 as soon as the Z80 will let you. As long as you get them both in before the YM2612 gets around to the Ch6 cycle again, you should be able to get full-precision 9-bit output without missing samples.
+> C:3 - Ch6 DAC ninth (least significant) bit. Yup, I remember reading about this in this thread, someone theorized this bit's existence, and here it is! It goes into the ninth bit of the DAC output register block, in an exactly corresponding place as where the eight signals from A go into the first eight bits. Even better, since it doesn't look like BUSY affects the chip-global registers (X) at all, you should be able to write the eight MSBs into A and write the LSB into C:3 as soon as the Z80 will let you. As long as you get them both in before the YM2612 gets around to the Ch6 cycle again, you should be able to get full-precision 9-bit output without missing samples.  
 
 
 ## Megadrive versions
