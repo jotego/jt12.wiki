@@ -151,11 +151,6 @@ How to read parallel data:
 > Select the signal that appears on bit 14 of the output (1:0, and it does seem to make a difference, but I still don't know what the two signals are)
 > Select whether to read operator or channel outputs (C:4 = 0 for operators, 1 for channels)
 > Set up to read data from the OPN2 (as if checking whether it's busy). Every OPN2 internal clock cycle, capture a new byte from the bus, for 24 cycles.
-> Print the 24 bytes from the synth to a terminal.Turn on read data mode (1:6 = 1).
-> Select MSB or LSB of read data (1:7 = 0 for MSB, 1 for LSB--this may be new information)
-> Select the signal that appears on bit 14 of the output (1:0, and it does seem to make a difference, but I still don't know what the two signals are)
-> Select whether to read operator or channel outputs (C:4 = 0 for operators, 1 for channels)
-> Set up to read data from the OPN2 (as if checking whether it's busy). Every OPN2 internal clock cycle, capture a new byte from the bus, for 24 cycles.
 > Print the 24 bytes from the synth to a terminal.
 
 > 21:D7	Goes to parallel data output unit. From testing, selects MSB or LSB of output. *** Actual output data unknown (probably channel accumulator to DAC, unknown how it selects which channel). (*** EDIT: output data is described a few posts down)  
