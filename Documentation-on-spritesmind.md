@@ -153,21 +153,34 @@ How to read parallel data:
 > Set up to read data from the OPN2 (as if checking whether it's busy). Every OPN2 internal clock cycle, capture a new byte from the bus, for 24 cycles.
 > Print the 24 bytes from the synth to a terminal.
 
-> 21:D7	Goes to parallel data output unit. From testing, selects MSB or LSB of output. *** Actual output data unknown (probably channel accumulator to DAC, unknown how it selects which channel). (*** EDIT: output data is described a few posts down)  
-> 21:D6	Goes to parallel data output unit, and status flags output unit. From testing, 0 is read status flags, 1 is read parallel data output.  
-> 21:D5	Goes to EG control unit. From testing, 1 disables EG clock.  
-> 21:D4	Goes to MSB of channel accumulator unit (probably sign bit). From testing, “inverts output” (changes sign bit without changing other bits?)  
-> 21:D3	Goes to PG control unit. From testing, 1 disables PG clock.  
-> 21:D2	Goes to timer unit. From testing, 1 makes timers run off FM clock (24x faster) instead of sample clock.  
-> 21:D1	Goes to unknown control unit (large block above PG).  
-> 21:D0	Goes to parallel data output unit. Function unknown—maybe selects which channel to read output of?  
+> Test Bit Functions
+> 1:0: Select which of two unknown signals is read as bit 14 of the test read output.
+> 1:1: Some LFO control, unknown function.
+> 1:2: Timers increment once every internal clock rather than once every sample. (Untested by me)
+> 1:3: Freezes PG. Presumably disables writebacks to the phase register.
+> 1:4: Ugly bit. Inverts MSB of operators.
+> 1:5: Freezes EG. Presumably disables writebacks to the envelope counter register. Unknown whether this affects the other EG state bits.
+> 1:6: Enable reading test data from OPN2 rather than status flags.
+> 1:7: Select LSB (1) or MSB (0) of read test data. (Yes, it's backwards.)
+> C:2 downto 0: Ignored by OPN2, confirmed by die shot.
+> C:3: Bit 0 of Channel 6 DAC value
+> C:4: Read 9-bit channel output (1) instead of 14-bit operator output (0)
+> C:5: Play DAC output over all channels (possibly except for Channel 5--in my testing the DAC is the only thing you hear and it's much louder, you do not get any output from Channel 5; but someone else supposedly found that the pan flags for Channel 5 don't affect the panning of this sound, which is only possible if it's not being output during that time slot for some reason. I don't have any other reason to believe this is true though). 
+> C:6: Select function of TEST pin input--both unknown functions.
+> C:7: Set the TEST pin to be an output (1) instead of input (0).
 
-> C:7 - Selects whether the TEST pin is an output or input. (Presumably 0 = output, 1 = input, since power-up state is output.)  
-> C:6 - Goes to the same unit as the TEST pin's input wire, which is a small control unit at the upper right of the EG. I will try to figure out whether this unit actually has to do with the EG or not. (It's also worth mentioning that it looks like BUSY is permanently wired to the TEST pin output--you can't switch it to output some other signal on this pin.)  
-> C:5 - Goes to a few places (probably some sort of control) around the DAC output register block. (By others' testing, causes the Ch6 DAC output value to be used in place of all channels except Ch5, or something like this.)  
-> C:4 - Goes to the control unit for the accumulator-to-DAC parallel output (which can be read from the data bus). Same control unit as 1:7, 1:6, and 1:0 go to.  
-> C:3 - Ch6 DAC ninth (least significant) bit. Yup, I remember reading about this in this thread, someone theorized this bit's existence, and here it is! It goes into the ninth bit of the DAC output register block, in an exactly corresponding place as where the eight signals from A go into the first eight bits. Even better, since it doesn't look like BUSY affects the chip-global registers (X) at all, you should be able to write the eight MSBs into A and write the LSB into C:3 as soon as the Z80 will let you. As long as you get them both in before the YM2612 gets around to the Ch6 cycle again, you should be able to get full-precision 9-bit output without missing samples.  
+> Test Read Data Format
+> ABPPPPPP PPPPPPPP (if C:4 is 0)
+> AB00000C CCCCCCCC (if C:4 is 1)
+> A: Unknown signal.
+> B: One of two unknown signals; which one is read is selected by 1:0.
+> C: 9-bit channel output.
+> P: 14-bit operator output.
 
+> Test Bit Functions
+> When the test bit is configured as an output (C:7 is 1), it outputs the SYNC signal (NOT BUSY as stated in old posts of mine). This signal goes high for one internal cycle every sample (24 cycles). Its falling edge occurs just after an internal clock pulse, so wait half an internal cycle before sampling the OPN2's output. Then, four cycles after that, the data on the output will be for Ch 1 Op 1. (Presumably, the SYNC signal is when it begins calculation of Ch 1 Op 1, and the output is available after four cycles.) Sample on each internal cycle to receive the data for channels 1-6 operator 1, then 1-6 op 3, then 1-6 op 2, then 1-6 op 4. I implemented this in my synth MIDIbox Quad Genesis to read back operator states (just the MSB) at about 500 Hz and create a [url="https://www.youtube.com/watch?v=PdtjIMUfBZs"]VU meter display on the front panel[/url]; the code for the routine is in [url="http://svnmios.midibox.org/filedetails.php?repname=svn.mios32&path=%2Ftrunk%2Fmodules%2Fgenesis%2Fgenesis.c"]this file[/url].
+
+> When the test bit is configured as an input, I have no idea what it does.
 
 ## Megadrive versions
 
